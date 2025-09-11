@@ -20,6 +20,20 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect((res) => {
+        expect(res.body).toEqual({
+          success: true,
+          message: 'Request completed successfully',
+          data: {
+            message: 'Hello World!',
+            version: '1.0.0',
+            status: 'active'
+          },
+          metadata: {
+            timestamp: expect.any(String),
+            requestId: expect.any(String)
+          }
+        });
+      });
   });
 });

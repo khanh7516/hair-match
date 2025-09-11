@@ -15,8 +15,13 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('should return structured data object', () => {
+      const result = appController.getHello();
+      expect(result).toEqual({
+        message: 'Hello World!',
+        version: '1.0.0',
+        status: 'active'
+      });
     });
   });
 });
