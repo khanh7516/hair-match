@@ -2,10 +2,19 @@ import { Controller, Post, UseInterceptors, UploadedFile, Body, BadRequestExcept
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadService } from './upload.service';
 import { StylePreviewDto } from './dto/style-preview.dto';
+import { ConfigUtils } from 'src/common/utils/config.utils';
+import { ConfigService } from '@nestjs/config';
 
 @Controller()
 export class UploadController {
-    constructor(private readonly uploadService: UploadService) { }
+    protected readonly providerName: string;
+
+    constructor(
+        private readonly uploadService: UploadService,
+        private readonly config: ConfigService
+    ) { 
+        this.providerName = ConfigUtils.getRequired(config, 'PROVIDER_NAME');
+    }
 
     @Post('style-preview')
     @UseInterceptors(FileInterceptor('image'))
@@ -43,7 +52,7 @@ export class UploadController {
             throw new BadRequestException('File cannot be empty');
         }
 
-        const result = await this.uploadService.processStylePreview(file, body);
+        const result = await this.uploadService.processStylePreview(file, body, this.providerName);
         
         // Extract raw data from the service response for the interceptor to wrap
         // This handles the current service format until task 6 migrates the service
